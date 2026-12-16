@@ -16,7 +16,9 @@ export function validateRelease(config, env) {
       backendUrl !== "https://udygizxcwqoxifqlyfkq.supabase.co/")
     errors.push("NETIZENS dedicated Supabase project URL required");
   const key = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
-  if (!key || key.startsWith("sb_secret_"))
+  const isPublishable = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+  const isLegacyJwt = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key);
+  if (!isPublishable && !isLegacyJwt)
     errors.push("Public Supabase credential required");
   if (
     Object.entries(env).some(
@@ -27,7 +29,7 @@ export function validateRelease(config, env) {
     )
   )
     errors.push("Privileged public credential forbidden");
-  if (key.split(".").length === 3) {
+  if (isLegacyJwt) {
     try {
       if (
         JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString())
