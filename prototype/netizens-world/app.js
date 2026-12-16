@@ -75,7 +75,7 @@ function showWorld(){
   surface.classList.add("hidden"); world.classList.remove("hidden"); renderCitizen(); if(worldPresence)worldPresence.start(); emit("world_enter"); showMap();
 }
 function exitWorld(){
-  emit("world_exit"); if(worldPresence)worldPresence.stop(); world.classList.add("hidden"); surface.classList.remove("hidden"); closePanels();
+  emit("world_exit"); if(worldPresence)worldPresence.stop(); world.classList.add("hidden"); surface.classList.remove("hidden"); closePanels(); document.getElementById("enterWorld").focus({preventScroll:true});
 }
 function showMap(){
   state.depth=[{type:"world",label:"WORLD"}]; state.currentPlace=null; state.currentEntityId=null; state.routeOrigin=null;
@@ -178,6 +178,13 @@ function entityActionMarkup(entity){
   return actions.join("");
 }
 
+function focusWorldRouteHeading(){
+  const heading=placeView.querySelector("h1");
+  if(!heading)return;
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+}
+
 function openEntity(id,preserveDepth){
   if(!store.getEntity) return;
   var entity=store.getEntity(id); if(!entity)return;
@@ -233,6 +240,7 @@ function openEntity(id,preserveDepth){
       +"<aside class='panel'><h3>CONNECTED LAYERS</h3>"+(linked||childMarkup?linked+childMarkup:"<p class='muted'>Nothing connected yet. Connections appear when this object becomes something else or creates a deeper layer.</p>")+"</aside>"
     +"</div>";
 
+  focusWorldRouteHeading();
   emit("entity_view",{entity_id:entity.id,place:entity.placeId,entity_type:entity.entityType});
   if(entity.metadata && entity.metadata.kind==="college_group") emit("college_group_view",{entity_id:entity.id,campus:entity.metadata.campus||entity.title,region:entity.metadata.region||null});
 }
@@ -271,6 +279,7 @@ function openPlace(id,preserveDepth){
   placeView.innerHTML=renderPlaceHero(id)+content+door;
   if(window.NetizensWorldSecrets)window.NetizensWorldSecrets.mountPlace(id,placeView);
 
+  focusWorldRouteHeading();
   emit("place_view",{place:id,time_machine_surface:showTimeDoor(id)});
   if(id==="yesno") renderLocalVote();
   if(id==="crews") emit("college_groups_pilot_impression",{pilot:"dmv",seeded_groups:5});
@@ -524,4 +533,5 @@ window.addEventListener("netizens:sync-state",renderSyncStatus);
 window.addEventListener("netizens:perception-config",renderPerceptionStatus);
 renderCitizen();
 renderPerceptionStatus();
-emit("surface_view");
+if(document.body.classList.contains("connected-release")) showWorld();
+else emit("surface_view");
