@@ -2,7 +2,7 @@ const puppeteer=require("puppeteer-core");
 const url=process.env.NETIZENS_WORLD_PREVIEW_URL||"http://127.0.0.1:4198/prototype/netizens-world/index.html";
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
 (async()=>{
- const browser=await puppeteer.launch({headless:true,executablePath:"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",args:["--no-sandbox","--no-proxy-server","--proxy-bypass-list=*"]});
+ const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_PATH || (process.platform === 'linux' ? '/usr/bin/chromium' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),args:["--no-sandbox","--no-proxy-server","--proxy-bypass-list=*"]});
  let all=true;
  for(const [label,width,height] of [["desktop",1440,900],["tablet",768,1024],["phone",390,844],["small-phone",320,740]]){
   const page=await browser.newPage(),errors=[],external=[];
